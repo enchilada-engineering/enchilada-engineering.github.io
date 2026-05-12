@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enchilada Engineering</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@700;900&display=swap');
+        
+        body {
+            margin: 0;
+            background-color: #000;
+            font-family: 'Inter', sans-serif;
+            overflow: hidden;
+            color: white;
+        }
+
+        #panorama-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            filter: blur(8px) brightness(0.6);
+            transform: scale(1.1); 
+        }
+
+        .overlay {
+            position: fixed;
+            inset: 0;
+            background: radial-gradient(circle, transparent 20%, rgba(0,0,0,0.5) 100%);
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .btn-hover {
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .btn-hover:hover {
+            transform: translateY(-2px);
+            filter: brightness(1.1);
+        }
+
+        .btn-hover:active {
+            transform: translateY(1px) scale(0.98);
+        }
+
+        .icon-img {
+            width: 24px;
+            height: 24px;
+            object-fit: contain;
+        }
+    </style>
+</head>
+<body class="flex flex-col min-h-screen">
+
+    <div id="panorama-container"></div>
+    <div class="overlay"></div>
+
+    <main class="flex-grow flex flex-col items-center justify-center relative z-10 px-6">
+        
+        <!-- Logo Image -->
+        <div class="mb-10 max-w-xl w-full">
+            <img src="minecraft.png" alt="Modpack Logo" 
+                 class="w-full h-auto drop-shadow-[0_20px_50px_rgba(0,0,0,0.9)]"
+                 onerror="this.src='https://placehold.co/600x200/222/fff?text=MINECRAFT.PNG'">
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="flex flex-col gap-4 w-full max-w-md">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <!-- CurseForge Button -->
+                <a href="#" class="btn-hover bg-[#f16436] py-4 rounded-xl text-center font-black tracking-wider text-lg shadow-lg flex items-center justify-center gap-3">
+                    <img src="curseforge.png" class="icon-img" onerror="this.src='https://placehold.co/24x24/fff/f16436?text=CF'">
+                    CURSEFORGE
+                </a>
+                <!-- Modrinth Button -->
+                <a href="#" class="btn-hover bg-[#1bd96a] py-4 rounded-xl text-center font-black tracking-wider text-lg text-black shadow-lg flex items-center justify-center gap-3">
+                    <img src="modrinth.png" class="icon-img" onerror="this.src='https://placehold.co/24x24/000/1bd96a?text=MR'">
+                    MODRINTH
+                </a>
+            </div>
+            <!-- Tutorial Button -->
+            <a href="#" class="btn-hover bg-white/10 backdrop-blur-md border border-white/20 py-4 rounded-xl text-center font-bold tracking-wide text-lg shadow-xl flex items-center justify-center gap-3">
+                <img src="youtube.png" class="icon-img" onerror="this.src='https://placehold.co/24x24/f00/fff?text=YT'">
+                TUTORIAL
+            </a>
+        </div>
+    </main>
+
+    <script>
+        let scene, camera, renderer;
+
+        function init() {
+            scene = new THREE.Scene();
+            camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+            
+            renderer = new THREE.WebGLRenderer({ antialias: true });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(window.devicePixelRatio);
+            document.getElementById('panorama-container').appendChild(renderer.domElement);
+
+            const loader = new THREE.CubeTextureLoader();
+            const texture = loader.load([
+                'panorama_3.png', // +X (Right)
+                'panorama_1.png', // -X (Left)
+                'panorama_4.png', // +Y (Top)
+                'panorama_5.png', // -Y (Bottom)
+                'panorama_2.png', // +Z (Front)
+                'panorama_0.png'  // -Z (Back)
+            ]);
+
+            scene.background = texture;
+            camera.position.set(0, 0, 0.1);
+
+            animate();
+        }
+
+        function animate() {
+            requestAnimationFrame(animate);
+            // Classic slow rotation: rotating camera makes the world spin
+            camera.rotation.y += 0.001; 
+            renderer.render(scene, camera);
+        }
+
+        function onWindowResize() {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        }
+
+        window.addEventListener('resize', onWindowResize, false);
+        window.onload = init;
+    </script>
+</body>
+</html>
